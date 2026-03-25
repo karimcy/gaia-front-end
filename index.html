@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAIA — Distributed Edge Compute</title>
+  <meta name="description" content="Modular edge compute deployed where the power is. Bypass grid restrictions. GPU-dense containers with integrated battery storage.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:opsz,wght@9..40,100..1000&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <link rel="preload" as="image" href="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80&auto=format">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+    a{text-decoration:none;color:inherit}
+    button{border:none;background:none;cursor:pointer;font:inherit;color:inherit}
+    ul,ol{list-style:none}
+    img,video{display:block;max-width:100%}
+
+    :root{
+      --bg:#0C0C0E;--bg-card:#1A1A1E;--bg-card2:#141416;--bg-footer:#080809;
+      --text:rgba(255,255,255,0.92);--text2:rgba(255,255,255,0.6);--text3:rgba(255,255,255,0.35);
+      --blue:#070D9E;--teal:#2EB5C7;--electric:#0F41F3;
+      --border:1px solid rgba(255,255,255,0.1);
+      --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--logo:'Orbitron',sans-serif;
+      --r:12px;--max:1280px;--g:clamp(20px,4vw,40px);--gap:clamp(80px,12vw,160px);
+    }
+
+    body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+    .c{max-width:var(--max);margin:0 auto;padding:0 var(--g)}
+
+    /* Type */
+    .h1{font-size:clamp(38px,6vw,76px);font-weight:500;line-height:1.0;letter-spacing:-0.03em;color:#fff}
+    .h2{font-size:clamp(28px,4vw,52px);font-weight:500;line-height:1.08;letter-spacing:-0.02em;color:#fff}
+    .h3{font-size:clamp(22px,2.5vw,34px);font-weight:500;line-height:1.2;color:#fff}
+    .h4{font-size:clamp(17px,1.5vw,24px);font-weight:500;line-height:1.3;color:#fff}
+    .tb{font-size:clamp(15px,1.2vw,17px);line-height:1.65;color:var(--text2)}
+    .ts{font-size:14px;line-height:1.5;color:var(--text2)}
+    .mono{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3)}
+    .label{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);margin-bottom:20px;display:inline-flex;align-items:center;gap:10px}
+    .label::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);opacity:0.5}
+    .sub{font-size:clamp(15px,1.2vw,18px);color:var(--text2);max-width:560px;line-height:1.6;margin-top:14px}
+
+    /* Grid lines */
+    .grid-ov{position:fixed;inset:0;z-index:2;pointer-events:none}
+    .grid-ov svg{width:100%;height:100%}
+
+    /* Grain */
+    .grain{position:relative}
+    .grain::after{content:'';position:absolute;inset:0;opacity:0.03;pointer-events:none;z-index:1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:200px;mix-blend-mode:overlay}
+
+    /* Buttons */
+    .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:14px 28px;border-radius:6px;transition:all 0.25s ease;white-space:nowrap}
+    .btn-p{background:#fff;color:var(--bg)}.btn-p:hover{background:rgba(255,255,255,0.88);transform:translateY(-1px)}
+    .btn-s{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.2)}.btn-s:hover{border-color:rgba(255,255,255,0.5);background:rgba(255,255,255,0.05)}
+    .btn-t{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:#fff;transition:gap 0.2s ease}.btn-t:hover{gap:12px}
+
+    /* Nav */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 0;transition:background 0.35s,border-color 0.35s,backdrop-filter 0.35s;border-bottom:1px solid transparent}
+    .nav.scrolled{background:rgba(12,12,14,0.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom-color:rgba(255,255,255,0.06)}
+    .nav-in{display:flex;align-items:center;justify-content:space-between;height:48px}
+    .nav-logo{font-family:var(--logo);font-size:22px;font-weight:700;letter-spacing:0.2em;color:#fff}
+    .nav-links{display:flex;align-items:center;gap:36px}
+    .nav-link{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:0.04em;color:rgba(255,255,255,0.6);transition:color 0.2s;position:relative}
+    .nav-link:hover{color:#fff}
+    .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--teal);transform:scaleX(0);transition:transform 0.25s}.nav-link:hover::after{transform:scaleX(1)}
+    .nav-act{display:flex;align-items:center;gap:16px}
+    .nav-ghost{font-family:var(--mono);font-size:13px;color:rgba(255,255,255,0.6);transition:color 0.2s}.nav-ghost:hover{color:#fff}
+    .nav-fill{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;padding:10px 20px;background:#fff;color:var(--bg);border-radius:5px;transition:all 0.25s}.nav-fill:hover{background:rgba(255,255,255,0.88);transform:translateY(-1px)}
+    .nav-tog{display:none;flex-direction:column;gap:5px;padding:8px}.nav-tog span{width:22px;height:1.5px;background:#fff}
+    .mob-nav{position:fixed;inset:0;background:rgba(12,12,14,0.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;gap:32px}
+    .mob-nav.open{display:flex}
+    .mob-nav a{font-size:28px;font-weight:500;color:rgba(255,255,255,0.7)}.mob-nav a:hover{color:#fff}
+
+    /* Hero */
+    .hero{position:relative;min-height:100vh;min-height:100dvh;display:flex;align-items:flex-end;padding-bottom:clamp(40px,8vh,80px);overflow:hidden}
+    .hero-bg{position:absolute;inset:0}
+    .hero-grad{position:absolute;inset:0;background:radial-gradient(ellipse at 15% 25%,rgba(7,13,158,0.6),rgba(46,181,199,0.18) 45%,transparent 75%),radial-gradient(ellipse at 85% 75%,rgba(46,181,199,0.1),transparent 50%)}
+    .hero-grad::before{content:'';position:absolute;inset:-50%;background:radial-gradient(circle,rgba(46,181,199,0.07),transparent 50%);animation:hg 8s ease-in-out infinite alternate;will-change:transform}
+    @keyframes hg{0%{transform:translate(-20%,-10%) scale(1)}100%{transform:translate(20%,10%) scale(1.3)}}
+    .hero-img{position:absolute;inset:0}
+    .hero-img img{width:100%;height:100%;object-fit:cover;opacity:0.3;mix-blend-mode:luminosity}
+    .hero-ct{position:relative;z-index:3;max-width:720px}
+    .hero-ct .h1{margin-bottom:24px}
+    .hero-ct .tb{max-width:520px;margin-bottom:40px;font-size:clamp(16px,1.3vw,18px)}
+    .hero-acts{display:flex;gap:16px;flex-wrap:wrap}
+    .hero-stats{display:flex;gap:clamp(24px,4vw,48px);margin-top:clamp(40px,5vw,64px);padding-top:clamp(24px,3vw,32px);border-top:1px solid rgba(255,255,255,0.1)}
+    .hero-stat-n{font-size:clamp(24px,3vw,36px);font-weight:500;color:#fff;line-height:1}
+    .hero-stat-l{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-top:6px}
+
+    /* How it works - 3-step horizontal */
+    .how{padding:var(--gap) 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .how-head{margin-bottom:clamp(40px,5vw,64px)}
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,48px)}
+    .how-step{position:relative}
+    .how-num{font-family:var(--logo);font-size:clamp(48px,5vw,72px);font-weight:900;line-height:1;background:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(46,181,199,0.12));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:20px}
+    .how-img{border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;margin-bottom:20px;border:1px solid rgba(255,255,255,0.08)}
+    .how-img img{width:100%;height:100%;object-fit:cover}
+    .how-title{font-size:clamp(18px,1.5vw,22px);font-weight:500;color:#fff;margin-bottom:10px}
+    .how-desc{font-size:15px;color:var(--text2);line-height:1.6}
+    .how-line{display:none;position:absolute;top:50px;right:-24px;width:48px;height:2px;background:linear-gradient(90deg,rgba(46,181,199,0.3),transparent)}
+    @media(min-width:768px){.how-step:not(:last-child) .how-line{display:block}}
+
+    /* Why Edge cards */
+    .why{padding:var(--gap) 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .why-head{margin-bottom:clamp(32px,5vw,64px)}
+    .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,24px)}
+    .why-card{background:var(--bg-card);border:1px solid rgba(255,255,255,0.08);border-radius:var(--r);padding:clamp(24px,2.5vw,36px);transition:border-color 0.3s,transform 0.3s}
+    .why-card:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-2px)}
+    .why-icon{width:40px;height:40px;margin-bottom:16px;color:var(--teal);opacity:0.7}
+    .why-icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.5}
+    .why-card-title{font-size:clamp(16px,1.3vw,20px);font-weight:500;color:#fff;margin-bottom:10px}
+    .why-card-desc{font-size:14px;color:var(--text2);line-height:1.6}
+
+    /* Feature Stack */
+    .fstack{padding:var(--gap) 0;position:relative}
+    .fstack-bg{position:absolute;inset:0;background:radial-gradient(ellipse at -10% -10%,rgba(7,13,158,0.3) 24%,rgba(46,181,199,0.1) 60%,transparent 80%)}
+    .fstack>.c{position:relative;z-index:1}
+    .fstack-head{margin-bottom:clamp(32px,5vw,64px)}
+    .fstack-wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,4vw,64px);min-height:600px}
+    .fstack-left{display:flex;flex-direction:column;gap:0}
+    .fstack-layer{border-top:1px solid rgba(255,255,255,0.08);padding:20px 0;cursor:pointer;transition:opacity 0.3s}
+    .fstack-layer:last-child{border-bottom:1px solid rgba(255,255,255,0.08)}
+    .fstack-layer.inactive{opacity:0.4}
+    .fstack-layer.inactive:hover{opacity:0.6}
+    .fstack-layer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .fstack-layer-title{font-size:clamp(20px,2vw,28px);font-weight:500;color:#fff}
+    .fstack-layer-desc{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+    .fstack-layer-chevron{width:20px;height:20px;transition:transform 0.3s;color:var(--text3)}
+    .fstack-layer.active .fstack-layer-chevron{transform:rotate(180deg);color:var(--teal)}
+    .fstack-items{max-height:0;overflow:hidden;transition:max-height 0.5s ease}
+    .fstack-layer.active .fstack-items{max-height:800px}
+    .fstack-item{border-left:2px solid rgba(255,255,255,0.08);padding:16px 0 16px 20px;margin-bottom:4px;cursor:pointer;transition:border-color 0.2s}
+    .fstack-item:hover{border-color:rgba(255,255,255,0.2)}
+    .fstack-item.active{border-color:var(--teal)}
+    .fstack-item-head{display:flex;align-items:center;justify-content:space-between}
+    .fstack-item-title{font-size:16px;font-weight:500;color:#fff}
+    .fstack-item-plus{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text3);transition:all 0.3s}
+    .fstack-item.active .fstack-item-plus{transform:rotate(45deg);color:var(--teal)}
+    .fstack-item-body{max-height:0;overflow:hidden;transition:max-height 0.4s ease}
+    .fstack-item.active .fstack-item-body{max-height:200px}
+    .fstack-item-sub{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:0.06em;text-transform:uppercase;margin-top:8px;margin-bottom:6px}
+    .fstack-item-text{font-size:14px;color:var(--text2);line-height:1.6}
+    .fstack-right{display:flex;align-items:center;justify-content:center}
+    .fstack-visual{width:100%;aspect-ratio:1/1.2;border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,0.08);position:relative}
+    .fstack-visual img{width:100%;height:100%;object-fit:cover;transition:opacity 0.5s}
+    .fstack-visual-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(12,12,14,0.7))}
+
+    /* Platform tabs */
+    .plat{padding:var(--gap) 0}
+    .plat-head{margin-bottom:clamp(32px,5vw,64px)}
+    .tabs{display:flex;gap:0;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:clamp(32px,4vw,48px);overflow-x:auto;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab-b{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:0.04em;color:var(--text3);padding:16px clamp(14px,2vw,28px);border-bottom:2px solid transparent;transition:all 0.25s;white-space:nowrap}
+    .tab-b:hover{color:var(--text2)}.tab-b.active{color:#fff;border-bottom-color:var(--teal)}
+    .tp{display:none;opacity:0}.tp.active{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,48px);align-items:center;opacity:1}
+    .tp-text .h3{margin-bottom:20px}.tp-text .tb{margin-bottom:24px}
+    .tp-feats{display:flex;flex-direction:column;gap:14px;margin-bottom:32px}
+    .tp-feat{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--text2);line-height:1.5}
+    .tp-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);margin-top:8px;flex-shrink:0}
+    .tp-img{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10;border:1px solid rgba(255,255,255,0.08)}
+    .tp-img img{width:100%;height:100%;object-fit:cover}
+    .tp-img::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(to top,var(--bg),transparent)}
+
+    /* Components */
+    .comp{padding:var(--gap) 0;position:relative}
+    .comp-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(7,13,158,0.25),rgba(46,181,199,0.08) 50%,transparent 80%)}
+    .comp>.c{position:relative;z-index:1}
+    .comp-head{margin-bottom:clamp(32px,5vw,64px)}
+    .comp-grid{display:flex;gap:12px;height:clamp(420px,42vw,560px)}
+    .cc{flex:1;position:relative;border-radius:var(--r);overflow:hidden;cursor:pointer;transition:flex 0.55s cubic-bezier(0.4,0,0.2,1),border-color 0.3s,box-shadow 0.3s;background:var(--bg-card);border:1px solid rgba(255,255,255,0.1);will-change:flex}
+    .cc:hover{border-color:rgba(255,255,255,0.22)}
+    .cc::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(46,181,199,0.4),transparent);opacity:0;transition:opacity 0.5s;z-index:3}
+    .cc.exp{flex:3.5;border-color:rgba(46,181,199,0.2);box-shadow:0 0 40px rgba(7,13,158,0.15),0 0 80px rgba(46,181,199,0.05)}
+    .cc.exp::before{opacity:1}
+    .cc.col{flex:0.55;background:var(--bg-card2)}
+    .cc-bg{position:absolute;inset:0;z-index:0}.cc-bg img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.5s}
+    .cc.exp .cc-bg img{opacity:0.35}
+    .cc-ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,26,30,0.4),rgba(26,26,30,0.85) 50%,rgba(26,26,30,0.98));z-index:1}
+    .cc-in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:clamp(20px,2.5vw,32px)}
+    .cc-num{font-family:var(--mono);font-size:12px;color:var(--teal);letter-spacing:0.1em;margin-bottom:16px}
+    .cc-ico{width:36px;height:36px;margin-bottom:16px;opacity:0.7}.cc-ico svg{width:100%;height:100%;stroke:var(--teal);fill:none;stroke-width:1.5}
+    .cc-ti{font-size:clamp(18px,1.5vw,22px);font-weight:500;color:#fff;margin-bottom:8px;white-space:nowrap}
+    .cc-col-ct{display:flex;flex-direction:column;flex:1}
+    .cc-vt{writing-mode:vertical-lr;text-orientation:mixed;font-size:14px;font-weight:500;color:rgba(255,255,255,0.45);letter-spacing:0.04em;display:none;margin-top:auto;transform:rotate(180deg)}
+    .cc.col .cc-vt{display:block}
+    .cc.col .cc-col-ct{align-items:center;justify-content:center}
+    .cc.col .cc-num{opacity:0.4;margin-bottom:auto}
+    .cc.col .cc-ico,.cc.col .cc-ti{opacity:0;height:0;overflow:hidden;margin:0}
+    .cc-exp{opacity:0;visibility:hidden;transition:opacity 0.4s ease 0.2s,visibility 0s 0.5s;margin-top:auto}
+    .cc.exp .cc-exp{opacity:1;visibility:visible;transition:opacity 0.45s ease 0.25s,visibility 0s}
+    .cc-desc{font-size:15px;color:var(--text2);line-height:1.6;margin-bottom:20px;max-width:400px}
+    .cc-specs{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+    .cc-spec{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:0.04em;color:rgba(255,255,255,0.5)}
+    .cc-sd{width:4px;height:4px;background:var(--teal);border-radius:50%;flex-shrink:0}
+    .cc-plus{position:absolute;bottom:24px;right:24px;width:32px;height:32px;border:1px solid rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:rgba(255,255,255,0.4);transition:all 0.3s}
+    .cc:hover .cc-plus{border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.7)}
+    .cc.exp .cc-plus{transform:rotate(45deg);border-color:var(--teal);color:var(--teal)}
+
+    /* Stats */
+    .stats{padding:clamp(60px,8vw,100px) 0;position:relative;overflow:hidden}
+    .stats-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50%,rgba(7,13,158,0.18),transparent 70%)}
+    .stats-g{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .stat{text-align:center;padding:clamp(16px,3vw,32px)}
+    .stat-n{font-size:clamp(36px,5vw,64px);font-weight:500;letter-spacing:-0.03em;margin-bottom:8px;line-height:1;background:linear-gradient(135deg,#fff,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .stat-l{font-family:var(--mono);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3)}
+    .stat-desc{font-size:13px;color:var(--text3);line-height:1.5;margin-top:8px;max-width:200px;margin-left:auto;margin-right:auto}
+
+    /* Visual showcase - full bleed image grid */
+    .showcase{padding:var(--gap) 0}
+    .showcase-head{margin-bottom:clamp(32px,5vw,64px)}
+    .show-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .show-card{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,0.08);transition:border-color 0.3s}
+    .show-card:hover{border-color:rgba(255,255,255,0.2)}
+    .show-card img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s}.show-card:hover img{transform:scale(1.03)}
+    .show-card-ov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(12,12,14,0.85))}
+    .show-card-t{position:absolute;bottom:0;left:0;right:0;padding:clamp(16px,2vw,28px);z-index:2}
+    .show-card-t .h4{margin-bottom:4px;font-size:clamp(15px,1.2vw,20px)}
+    .show-card-t .ts{color:var(--text2);font-size:13px}
+    .show-card-t .mono{margin-top:8px;font-size:11px}
+    .sc-a{grid-column:span 8;aspect-ratio:21/9}
+    .sc-b{grid-column:span 4;aspect-ratio:4/5}
+    .sc-c{grid-column:span 4;aspect-ratio:4/5}
+    .sc-d{grid-column:span 8;aspect-ratio:21/9}
+
+    /* Solutions */
+    .sol{padding:var(--gap) 0}
+    .sol-head{margin-bottom:clamp(32px,5vw,64px)}
+    .sp{display:none;position:relative;border-radius:var(--r);overflow:hidden;min-height:clamp(300px,35vw,440px);border:1px solid rgba(255,255,255,0.08)}
+    .sp.active{display:block}
+    .sp-bg{position:absolute;inset:0}.sp-bg img{width:100%;height:100%;object-fit:cover}
+    .sp-ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,14,0.92),rgba(12,12,14,0.6) 50%,rgba(12,12,14,0.15))}
+    .sp-ct{position:relative;z-index:2;padding:clamp(28px,4vw,56px);max-width:560px}
+    .sp-ct .h3{margin-bottom:16px}.sp-ct .tb{margin-bottom:24px}
+    .sp-bullets{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+    .sp-bullet{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text2)}
+    .sp-bullet .tp-dot{margin-top:6px}
+
+    /* News */
+    .news{padding:var(--gap) 0;overflow:hidden}
+    .news-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:clamp(32px,4vw,48px)}
+    .news-nav{display:flex;gap:12px}
+    .nn-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;transition:all 0.25s}
+    .nn-btn:hover{border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.05)}
+    .nn-btn svg{width:16px;height:16px;stroke:rgba(255,255,255,0.6);fill:none;stroke-width:2}
+    .nc{background:var(--bg-card);border-radius:var(--r);overflow:hidden;border:1px solid rgba(255,255,255,0.08);transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s}
+    .nc:hover{border-color:rgba(255,255,255,0.2);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+    .nc-img{aspect-ratio:16/9;overflow:hidden}.nc-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s}.nc:hover .nc-img img{transform:scale(1.05)}
+    .nc-body{padding:clamp(16px,2vw,24px)}
+    .nc-date{font-family:var(--mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+    .nc-title{font-size:16px;font-weight:500;color:#fff;line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .nc-excerpt{font-size:13px;color:var(--text3);line-height:1.5;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+    /* Testimonials */
+    .test{padding:var(--gap) 0;border-top:1px solid rgba(255,255,255,0.06);position:relative;overflow:hidden}
+    .test::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50%,rgba(7,13,158,0.12),transparent 60%);pointer-events:none}
+    .test-card{max-width:700px;margin:0 auto;text-align:center;padding:40px 20px}
+    .tq{font-size:72px;line-height:0.5;color:rgba(46,181,199,0.2);font-family:Georgia,serif;margin-bottom:32px}
+    .tt{font-size:clamp(17px,1.5vw,20px);line-height:1.7;color:var(--text);font-style:italic;margin-bottom:32px}
+    .td{width:40px;height:1px;background:rgba(255,255,255,0.2);margin:0 auto 24px}
+    .ta{font-size:15px;font-weight:500;color:#fff}
+    .tr{font-size:13px;color:var(--text3);margin-top:4px}
+
+    /* Partners / Logos */
+    .partners{padding:clamp(40px,6vw,80px) 0;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06)}
+    .partners-head{text-align:center;margin-bottom:clamp(24px,4vw,48px)}
+    .partners-row{display:flex;align-items:center;justify-content:center;gap:clamp(32px,6vw,80px);flex-wrap:wrap}
+    .partner-logo{font-family:var(--logo);font-size:clamp(14px,1.5vw,20px);font-weight:600;letter-spacing:0.15em;color:rgba(255,255,255,0.18);transition:color 0.3s;text-transform:uppercase}
+    .partner-logo:hover{color:rgba(255,255,255,0.4)}
+
+    /* CTA */
+    .cta{padding:var(--gap) 0;position:relative;overflow:hidden;min-height:clamp(360px,40vw,480px);display:flex;align-items:center}
+    .cta-bg{position:absolute;inset:0}.cta-bg img{width:100%;height:100%;object-fit:cover;opacity:0.2}
+    .cta-grad{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 80%,rgba(7,13,158,0.4),rgba(12,12,14,0.9) 70%)}
+    .cta-ct{position:relative;z-index:2;text-align:center;max-width:640px;margin:0 auto}
+    .cta-ct .h2{margin-bottom:20px}
+    .cta-ct .tb{margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto}
+    .cta-acts{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
+    /* Footer */
+    .foot{background:var(--bg-footer);padding:clamp(48px,6vw,80px) 0 0;border-top:1px solid rgba(255,255,255,0.06);overflow:hidden}
+    .foot-grid{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:clamp(24px,4vw,48px);margin-bottom:clamp(48px,6vw,80px)}
+    .foot-brand .nav-logo{margin-bottom:20px;display:inline-block}
+    .foot-brand .ts{max-width:280px;color:var(--text3)}
+    .foot-col-t{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--teal);margin-bottom:24px}
+    .foot-links{display:flex;flex-direction:column;gap:14px}
+    .foot-link{font-size:14px;color:rgba(255,255,255,0.4);transition:color 0.2s}.foot-link:hover{color:rgba(255,255,255,0.85)}
+    .foot-bot{border-top:1px solid rgba(255,255,255,0.06);padding:24px 0;display:flex;align-items:center;justify-content:space-between}
+    .foot-copy{font-size:12px;color:var(--text3)}
+    .foot-legal{display:flex;gap:24px}.foot-legal a{font-size:12px;color:var(--text3);transition:color 0.2s}.foot-legal a:hover{color:rgba(255,255,255,0.7)}
+    .foot-wm{font-family:var(--logo);font-size:clamp(80px,18vw,280px);font-weight:900;letter-spacing:0.2em;text-align:center;line-height:0.75;user-select:none;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.01));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+    /* Reveal */
+    .rv{opacity:0;transform:translateY(30px)}
+
+    /* Responsive */
+    @media(max-width:1024px){
+      .comp-grid{height:auto;flex-direction:column;gap:10px}
+      .cc{flex:none!important;height:auto;min-height:72px}
+      .cc.col .cc-num,.cc.col .cc-ico,.cc.col .cc-ti{opacity:1;height:auto;overflow:visible;margin:revert}
+      .cc.col .cc-vt{display:none}.cc.col{background:var(--bg-card)}
+      .cc-exp{opacity:1;visibility:visible;max-height:0;overflow:hidden;transition:max-height 0.5s}
+      .cc.exp .cc-exp{max-height:500px}
+      .cc-bg img{opacity:0.15!important}.cc-plus{position:static;margin-top:8px}
+      .stats-g{grid-template-columns:repeat(2,1fr)}
+      .tp.active{grid-template-columns:1fr}
+      .show-grid{grid-template-columns:1fr 1fr}.sc-a,.sc-d{grid-column:span 2}.sc-b,.sc-c{grid-column:span 1;aspect-ratio:16/10}
+      .foot-grid{grid-template-columns:1fr 1fr}
+      .how-grid{grid-template-columns:1fr}
+      .fstack-wrap{grid-template-columns:1fr}
+      .fstack-right{display:none}
+      .why-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:768px){
+      .nav-links,.nav-act .nav-ghost{display:none}.nav-tog{display:flex}
+      .hero{align-items:center}.hero-ct{text-align:center}.hero-ct .tb{margin-left:auto;margin-right:auto}
+      .hero-acts{justify-content:center}
+      .hero-stats{justify-content:center;flex-wrap:wrap}
+      .tab-b{padding:12px 14px;font-size:12px}
+      .sp-ct{padding:24px}
+      .news-head{flex-direction:column;gap:20px;align-items:flex-start}
+      .foot-grid{grid-template-columns:1fr;gap:32px}
+      .foot-bot{flex-direction:column;gap:16px;text-align:center}
+      .show-grid{grid-template-columns:1fr}.sc-a,.sc-b,.sc-c,.sc-d{grid-column:span 1;aspect-ratio:16/10}
+      .why-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){.stat-n{font-size:32px}}
+
+    .swiper-pagination-bullet{background:rgba(255,255,255,0.3)!important;opacity:1!important;width:8px!important;height:8px!important}
+    .swiper-pagination-bullet-active{background:var(--teal)!important}
+    .swiper-pagination{margin-top:32px!important;position:relative!important}
+  </style>
+</head>
+<body>
+
+  <div class="grid-ov" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"><line x1="20%" y1="0" x2="20%" y2="100%" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="6 14"/><line x1="40%" y1="0" x2="40%" y2="100%" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="6 14"/><line x1="50%" y1="0" x2="50%" y2="100%" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="6 14"/><line x1="60%" y1="0" x2="60%" y2="100%" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="6 14"/><line x1="80%" y1="0" x2="80%" y2="100%" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="6 14"/></svg></div>
+
+  <nav class="nav" id="nav"><div class="c nav-in">
+    <a href="#" class="nav-logo">GAIA</a>
+    <div class="nav-links"><a href="#how" class="nav-link">How it works</a><a href="#platform" class="nav-link">Platform</a><a href="#components" class="nav-link">Infrastructure</a><a href="#solutions" class="nav-link">Solutions</a></div>
+    <div class="nav-act"><button class="nav-ghost">Sign in</button><a href="#" class="nav-fill">Get started</a></div>
+    <button class="nav-tog" id="navTog" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div></nav>
+  <div class="mob-nav" id="mobNav"><a href="#how">How it works</a><a href="#platform">Platform</a><a href="#components">Infrastructure</a><a href="#solutions">Solutions</a><a href="#" class="btn btn-p" style="margin-top:16px">Get started</a></div>
+
+  <!-- Hero -->
+  <section class="hero grain">
+    <div class="hero-bg"><div class="hero-grad"></div><div class="hero-img"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80&auto=format" alt="" width="1920" height="1080"></div></div>
+    <div class="c hero-ct">
+      <div class="label rv">Distributed Edge Compute</div>
+      <h1 class="h1 rv">Go Where the<br>Power Is</h1>
+      <p class="tb rv">Deploy GPU-dense compute containers directly at energy sources. Bypass grid restrictions, eliminate transmission costs, and run AI workloads at the edge of the network. No construction. No planning permission. Operational in hours.</p>
+      <div class="hero-acts rv">
+        <a href="#" class="btn btn-p">Deploy now</a>
+        <a href="#how" class="btn btn-s">See how it works</a>
+      </div>
+      <div class="hero-stats rv">
+        <div><div class="hero-stat-n">50+</div><div class="hero-stat-l">Edge sites</div></div>
+        <div><div class="hero-stat-n">&lt;5ms</div><div class="hero-stat-l">Latency</div></div>
+        <div><div class="hero-stat-n">40%</div><div class="hero-stat-l">Lower TCO</div></div>
+        <div><div class="hero-stat-n">72h</div><div class="hero-stat-l">Autonomy</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners -->
+  <section class="partners">
+    <div class="c">
+      <div class="partners-head"><p class="mono rv">Trusted by infrastructure leaders</p></div>
+      <div class="partners-row rv">
+        <span class="partner-logo">NVIDIA</span>
+        <span class="partner-logo">Starlink</span>
+        <span class="partner-logo">Meridian</span>
+        <span class="partner-logo">Nexus AI</span>
+        <span class="partner-logo">Nordic Wind</span>
+        <span class="partner-logo">Equinix</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how" id="how">
+    <div class="c">
+      <div class="how-head">
+        <div class="label rv">How It Works</div>
+        <h2 class="h2 rv">Three Steps to Edge Compute</h2>
+        <p class="sub rv">Traditional data centers are constrained by grid capacity. New builds take 3-5 years for planning, permitting, and grid connections. GAIA sidesteps this entirely by deploying modular compute where energy is abundant, cheap, and available right now.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-step rv">
+          <div class="how-num">01</div>
+          <div class="how-img"><img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=700&q=80&auto=format" alt="Site identification" loading="lazy" width="700" height="438"></div>
+          <h3 class="how-title">Identify Stranded Power</h3>
+          <p class="how-desc">We locate sites with abundant, underutilized energy capacity -- decommissioned power plants, curtailed wind and solar farms, industrial surplus from manufacturing facilities, and stranded gas assets. Our proprietary site-scoring algorithm evaluates power quality, connectivity options, physical security, and regulatory environment to shortlist optimal locations. Power that exists but has nowhere to go becomes the foundation of your compute infrastructure.</p>
+          <div class="how-line"></div>
+        </div>
+        <div class="how-step rv">
+          <div class="how-num">02</div>
+          <div class="how-img"><img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=700&q=80&auto=format" alt="Container deployment" loading="lazy" width="700" height="438"></div>
+          <h3 class="how-title">Deploy Modular Containers</h3>
+          <p class="how-desc">GPU-dense compute containers ship to site on standard flatbed trucks, plug into local power, and go live in hours -- not months. Each ISO-standard container packs up to 8x NVIDIA H100 GPUs with liquid cooling rated for -40 to 55 degrees Celsius. Battery arrays buffer variable supply, providing up to 72 hours of full-load autonomy. No grid upgrades, no planning permission, no civil engineering required.</p>
+          <div class="how-line"></div>
+        </div>
+        <div class="how-step rv">
+          <div class="how-num">03</div>
+          <div class="how-img"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=700&q=80&auto=format" alt="Live orchestration" loading="lazy" width="700" height="438"></div>
+          <h3 class="how-title">Orchestrate at Scale</h3>
+          <p class="how-desc">A unified control plane manages workloads across your entire distributed fleet from a single dashboard. Kubernetes-native orchestration with GPU-aware scheduling, automatic failover with sub-second recovery, and real-time observability from day one. GitOps-driven fleet management ensures deterministic deployments. The system works offline and syncs when connectivity returns -- critical for remote and intermittent environments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Edge -->
+  <section class="why" id="why-edge">
+    <div class="c">
+      <div class="why-head">
+        <div class="label rv">Why Edge</div>
+        <h2 class="h2 rv">The Data Center Model Is Broken</h2>
+        <p class="sub rv">Grid capacity is the single biggest constraint on AI infrastructure growth. GAIA eliminates that constraint entirely by bringing compute to the power, not power to the compute.</p>
+      </div>
+      <div class="why-grid">
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><path d="M20 4L36 14V26L20 36L4 26V14L20 4Z"/><line x1="20" y1="4" x2="20" y2="36"/><line x1="4" y1="14" x2="36" y2="14"/><line x1="4" y1="26" x2="36" y2="26"/></svg></div>
+          <h4 class="why-card-title">Bypass Grid Bottlenecks</h4>
+          <p class="why-card-desc">Data center planning takes 3-5 years. Grid connections take longer. New transmission infrastructure can take a decade. GAIA containers deploy in days, not years, by connecting directly to existing power sources that are underutilized or stranded.</p>
+        </div>
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/><path d="M12 22L18 28L28 14"/></svg></div>
+          <h4 class="why-card-title">40% Lower TCO</h4>
+          <p class="why-card-desc">No real estate acquisition. No cooling infrastructure to build. No grid connection fees. No multi-year construction timelines. Pay for compute, not concrete. GAIA's modular approach eliminates the capital expenditure that makes traditional data centers prohibitively expensive.</p>
+        </div>
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><rect x="8" y="6" width="24" height="28" rx="3"/><line x1="12" y1="12" x2="28" y2="12"/><line x1="12" y1="18" x2="28" y2="18"/><line x1="12" y1="24" x2="20" y2="24"/><circle cx="24" cy="28" r="4"/><path d="M22 28L24 30L27 26"/></svg></div>
+          <h4 class="why-card-title">Data Sovereignty</h4>
+          <p class="why-card-desc">Data never leaves the physical perimeter. Meet GDPR, ITAR, and national sovereignty requirements by design -- not by policy. Air-gapped deployment options ensure classified and sensitive workloads remain within jurisdictional boundaries at all times.</p>
+        </div>
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="8"/><path d="M20 4V12"/><path d="M20 28V36"/><path d="M4 20H12"/><path d="M28 20H36"/><path d="M8.6 8.6L14 14"/><path d="M26 26L31.4 31.4"/><path d="M8.6 31.4L14 26"/><path d="M26 14L31.4 8.6"/></svg></div>
+          <h4 class="why-card-title">Zero Carbon Options</h4>
+          <p class="why-card-desc">Connect to curtailed renewables that would otherwise be wasted -- wind farms that can't export to congested grids, solar installations behind transmission bottlenecks. Compute with zero marginal emissions and turn environmental compliance into a competitive advantage.</p>
+        </div>
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><path d="M6 34L6 20L14 20L14 34"/><path d="M16 34L16 14L24 14L24 34"/><path d="M26 34L26 8L34 8L34 34"/><line x1="4" y1="34" x2="36" y2="34"/></svg></div>
+          <h4 class="why-card-title">Infinite Scalability</h4>
+          <p class="why-card-desc">Start with one container, prove the economics, then add more as demand grows. Each container is independent -- no architectural ceiling, no capacity planning delays. Scale from 8 GPUs to 8,000 GPUs across dozens of sites without redesigning your infrastructure.</p>
+        </div>
+        <div class="why-card rv">
+          <div class="why-icon"><svg viewBox="0 0 40 40"><path d="M20 6L20 14"/><path d="M12 10L20 14L28 10"/><rect x="8" y="16" width="24" height="16" rx="3"/><line x1="8" y1="24" x2="32" y2="24"/><circle cx="14" cy="20" r="2"/><circle cx="20" cy="20" r="2"/><circle cx="14" cy="28" r="2"/></svg></div>
+          <h4 class="why-card-title">Operational Resilience</h4>
+          <p class="why-card-desc">Battery-buffered, satellite-connected, self-healing. Designed to run unattended in harsh environments from Arctic tundra to equatorial heat. Automated remediation workflows handle common failure modes without human intervention. 99.97% uptime SLA.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Stack -->
+  <section class="fstack grain" id="feature-stack">
+    <div class="fstack-bg"></div>
+    <div class="c">
+      <div class="fstack-head">
+        <div class="label rv">Full-Stack Edge Platform</div>
+        <h2 class="h2 rv">Five Layers. One Platform.<br>Complete Edge Infrastructure.</h2>
+        <p class="sub rv">Every layer of the stack is purpose-built for edge deployment. From GPU silicon to satellite uplinks, GAIA integrates what others leave as an exercise for the customer.</p>
+      </div>
+      <div class="fstack-wrap rv">
+        <div class="fstack-left">
+          <!-- Layer 1: Compute Services -->
+          <div class="fstack-layer active" data-layer="compute">
+            <div class="fstack-layer-head">
+              <span class="fstack-layer-title">Compute Services</span>
+              <svg class="fstack-layer-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5 8 10 13 15 8"/></svg>
+            </div>
+            <p class="fstack-layer-desc">GPU-dense containers, managed inference, and distributed training -- all deployed at the edge.</p>
+            <div class="fstack-items">
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Container Compute</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Eliminate data center dependencies</div>
+                  <p class="fstack-item-text">GPU-dense ISO containers packed with H100/L40S GPUs, liquid-cooled for sustained performance in any climate from -40 to 55 degrees Celsius. Deploy on any flat surface with power in hours, not years. No construction, no raised floors, no cooling towers.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Inference API</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Ship models to the edge, not data to the cloud</div>
+                  <p class="fstack-item-text">Managed inference endpoints running at edge sites with sub-10ms latency. Auto-scaling based on demand, model versioning with instant rollback, and A/B testing built in. Deploy any model from the GAIA registry or bring your own.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Training Clusters</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Fine-tune where your data lives</div>
+                  <p class="fstack-item-text">Distributed training across edge sites with federated learning support. Data never leaves its jurisdiction. Fine-tune foundation models on sovereign data without moving a single byte to the cloud. Ideal for healthcare, defense, and financial services.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer 2: Power Infrastructure -->
+          <div class="fstack-layer inactive" data-layer="power">
+            <div class="fstack-layer-head">
+              <span class="fstack-layer-title">Power Infrastructure</span>
+              <svg class="fstack-layer-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5 8 10 13 15 8"/></svg>
+            </div>
+            <p class="fstack-layer-desc">Battery storage, intelligent power management, and energy arbitrage for grid-independent operation.</p>
+            <div class="fstack-items">
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Battery Storage</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Decouple compute from grid availability</div>
+                  <p class="fstack-item-text">LFP battery arrays providing up to 72 hours of full-load autonomy. 500kWh modules stack to multi-MWh capacity. 6,000+ cycle chemistry with integrated BMS and thermal runaway protection. Run through outages, curtailment events, and peak pricing without missing a computation.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Power Management</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Match compute to energy supply</div>
+                  <p class="fstack-item-text">Intelligent workload scheduling that follows energy availability curves. Automatically throttle or boost compute based on real-time power supply. Schedule batch training for peak generation periods and serve inference during low-cost windows.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Energy Arbitrage</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Turn stranded power into compute revenue</div>
+                  <p class="fstack-item-text">Connect to curtailed renewables, decommissioned power plants, and industrial surplus energy. Convert power that would otherwise be wasted into GPU compute revenue. Our site economics engine models energy costs across time-of-day, season, and weather patterns.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer 3: Network & Connectivity -->
+          <div class="fstack-layer inactive" data-layer="network">
+            <div class="fstack-layer-head">
+              <span class="fstack-layer-title">Network &amp; Connectivity</span>
+              <svg class="fstack-layer-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5 8 10 13 15 8"/></svg>
+            </div>
+            <p class="fstack-layer-desc">Mesh networking, satellite failover, and zero-trust security for any environment.</p>
+            <div class="fstack-items">
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Mesh Networking</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Every site connected, every path redundant</div>
+                  <p class="fstack-item-text">100Gbps backbone connecting all containers at a site with multi-path routing and automatic failover. SD-WAN overlay connects sites across geographies. Sub-5ms latency to nearest PoP with intelligent traffic routing.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Satellite Failover</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Compute where there are no cables</div>
+                  <p class="fstack-item-text">LEO satellite uplinks via Starlink and OneWeb provide connectivity in locations without terrestrial infrastructure. Seamless handover between fiber and satellite. Enables deployment in remote, maritime, and disaster-recovery scenarios.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Zero-Trust Security</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Air-gapped by default, connected by choice</div>
+                  <p class="fstack-item-text">Hardware-rooted attestation with TPM-backed secure boot. All data encrypted at rest and in transit. Sovereign data controls ensure workloads stay within jurisdictional boundaries. Air-gapped deployment options for classified environments.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer 4: Fleet Operations -->
+          <div class="fstack-layer inactive" data-layer="fleet">
+            <div class="fstack-layer-head">
+              <span class="fstack-layer-title">Fleet Operations</span>
+              <svg class="fstack-layer-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5 8 10 13 15 8"/></svg>
+            </div>
+            <p class="fstack-layer-desc">Unified control plane, deep observability, and intelligent capacity planning across your fleet.</p>
+            <div class="fstack-items">
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Control Plane</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">One interface for a thousand sites</div>
+                  <p class="fstack-item-text">Unified lifecycle management for your entire distributed fleet. Automated provisioning, health monitoring, and remediation workflows. Role-based access control with full audit logging. Multi-tenant with per-customer isolation.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Observability</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">See every GPU, every watt, every packet</div>
+                  <p class="fstack-item-text">Per-device telemetry with AI-driven anomaly detection. Predictive maintenance reduces unplanned downtime by 94%. Cost attribution per workload, per site, per customer. Built-in compliance dashboards for regulated industries.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Capacity Planning</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Know what you have before you need it</div>
+                  <p class="fstack-item-text">Real-time availability across all sites and GPU types. Repair visibility and spare parts tracking. Demand forecasting with automated scaling recommendations. Capacity reservation and spot pricing for flexible workloads.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer 5: Edge Sites -->
+          <div class="fstack-layer inactive" data-layer="sites">
+            <div class="fstack-layer-head">
+              <span class="fstack-layer-title">Edge Sites</span>
+              <svg class="fstack-layer-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="5 8 10 13 15 8"/></svg>
+            </div>
+            <p class="fstack-layer-desc">Site selection, rapid deployment, and sovereign capacity -- the physical foundation of edge compute.</p>
+            <div class="fstack-items">
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Site Selection</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">We find the power, you bring the workload</div>
+                  <p class="fstack-item-text">Proprietary site identification using energy market data, grid topology analysis, and regulatory assessment. We evaluate power quality, physical security, connectivity options, and local permitting requirements to shortlist optimal deployment locations.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Rapid Deployment</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Live in days, not years</div>
+                  <p class="fstack-item-text">Containerized deployment requires no construction and no planning permission. Ship on a standard flatbed, plug into local power, and go live in under 4 hours. Pre-configured networking, pre-loaded software stack, and automated commissioning tests.</p>
+                </div>
+              </div>
+              <div class="fstack-item">
+                <div class="fstack-item-head">
+                  <span class="fstack-item-title">Sovereign Capacity</span>
+                  <span class="fstack-item-plus">+</span>
+                </div>
+                <div class="fstack-item-body">
+                  <div class="fstack-item-sub">Your data, your jurisdiction, your rules</div>
+                  <p class="fstack-item-text">Data residency guarantees backed by physical containment. Air-gapped deployment options with no external network dependencies. Government-grade physical security with 24/7 monitoring. Meets ITAR, GDPR, and national sovereignty requirements by design.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fstack-right">
+          <div class="fstack-visual">
+            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&q=80&auto=format" alt="Platform visualization" loading="lazy" width="800" height="960">
+            <div class="fstack-visual-overlay"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform -->
+  <section class="plat" id="platform">
+    <div class="c">
+      <div class="plat-head">
+        <div class="label rv">Platform</div>
+        <h2 class="h2 rv">Full-Stack Edge Infrastructure</h2>
+        <p class="sub rv">Everything you need to deploy, manage, and scale compute at the edge. From bare metal to orchestrated GPU clusters, every component is integrated, tested, and production-ready out of the box.</p>
+      </div>
+      <div class="tabs rv" role="tablist">
+        <button class="tab-b active" role="tab" data-tab="edge">Edge Compute</button>
+        <button class="tab-b" role="tab" data-tab="energy">Power Management</button>
+        <button class="tab-b" role="tab" data-tab="orch">Orchestration</button>
+        <button class="tab-b" role="tab" data-tab="obs">Observability</button>
+      </div>
+      <div class="tp active" id="panel-edge" role="tabpanel">
+        <div class="tp-text">
+          <h3 class="h3">GPU-dense containers, ready in hours</h3>
+          <p class="tb">Each GAIA pod packs up to 8x H100 GPUs into an ISO-standard container with direct liquid cooling, redundant 100Gbps networking, and integrated power management. Plug into local power and start running inference immediately. The containers are rated for continuous operation from -40 to 55 degrees Celsius, meaning they deploy anywhere from Arctic research stations to equatorial mining operations without additional HVAC infrastructure.</p>
+          <div class="tp-feats">
+            <div class="tp-feat"><div class="tp-dot"></div><span>Up to 8x NVIDIA H100 or L40S GPUs per container</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Liquid-cooled for sustained peak performance in any climate</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Sub-10ms inference latency at the network edge</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Pre-loaded MLOps stack with model versioning and A/B serving</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>120kW peak draw with intelligent power throttling</span></div>
+          </div>
+          <a href="#" class="btn-t">Explore compute <span>&rarr;</span></a>
+        </div>
+        <div class="tp-img"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&q=80&auto=format" alt="Server infrastructure" loading="lazy" width="800" height="500"></div>
+      </div>
+      <div class="tp" id="panel-energy" role="tabpanel">
+        <div class="tp-text">
+          <h3 class="h3">Intelligent power that adapts to supply</h3>
+          <p class="tb">GAIA pods integrate LFP battery storage and smart power management to operate on variable or intermittent power sources. The system automatically throttles workloads to match available energy, scheduling batch training during peak generation and serving inference during low-cost windows. Direct connection to any power source -- grid, solar, wind, gas, or hybrid -- with real-time energy cost optimization per workload.</p>
+          <div class="tp-feats">
+            <div class="tp-feat"><div class="tp-dot"></div><span>LFP battery arrays with 72-hour autonomy at full load</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Workload-aware power scheduling matches compute to generation</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Direct connection to any power source -- grid, solar, wind, gas</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Real-time energy cost optimization per workload</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>6,000+ cycle LFP chemistry with thermal runaway protection</span></div>
+          </div>
+          <a href="#" class="btn-t">Explore power <span>&rarr;</span></a>
+        </div>
+        <div class="tp-img"><img src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=800&q=80&auto=format" alt="Battery systems" loading="lazy" width="800" height="500"></div>
+      </div>
+      <div class="tp" id="panel-orch" role="tabpanel">
+        <div class="tp-text">
+          <h3 class="h3">One control plane for a thousand nodes</h3>
+          <p class="tb">Kubernetes-native orchestration designed for edge constraints. Deploy workloads, manage failover, and scale fleets from a single interface -- even when connectivity is intermittent. K3s-based with GPU-aware scheduling that understands the unique topology of distributed edge deployments. GitOps-driven fleet management ensures deterministic, auditable deployments across every site in your network.</p>
+          <div class="tp-feats">
+            <div class="tp-feat"><div class="tp-dot"></div><span>K3s-based orchestration with GPU-aware scheduling</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Automated failover with sub-second recovery</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>GitOps-driven fleet management for deterministic deployments</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Works offline -- syncs when connectivity returns</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Multi-tenant with per-customer GPU and network isolation</span></div>
+          </div>
+          <a href="#" class="btn-t">Explore orchestration <span>&rarr;</span></a>
+        </div>
+        <div class="tp-img"><img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80&auto=format" alt="Dashboard" loading="lazy" width="800" height="500"></div>
+      </div>
+      <div class="tp" id="panel-obs" role="tabpanel">
+        <div class="tp-text">
+          <h3 class="h3">See everything. Miss nothing.</h3>
+          <p class="tb">Deep telemetry across every GPU, every watt, every container. AI-driven anomaly detection predicts hardware failures before they impact your workloads. Per-device metrics cover utilization, thermal, power consumption, and error rates in real-time. Cost attribution gives you granular visibility into spend per workload, per site, and per customer.</p>
+          <div class="tp-feats">
+            <div class="tp-feat"><div class="tp-dot"></div><span>Per-GPU utilization, thermal, and power metrics in real-time</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Predictive maintenance reduces unplanned downtime by 94%</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Cost attribution per workload, per site, per customer</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Built-in compliance reporting for regulated industries</span></div>
+            <div class="tp-feat"><div class="tp-dot"></div><span>Custom alerting and webhook integrations for incident response</span></div>
+          </div>
+          <a href="#" class="btn-t">Explore observability <span>&rarr;</span></a>
+        </div>
+        <div class="tp-img"><img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&q=80&auto=format" alt="Monitoring" loading="lazy" width="800" height="500"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Constituent Components -->
+  <section class="comp grain" id="components">
+    <div class="comp-bg"></div>
+    <div class="c">
+      <div class="comp-head">
+        <div class="label rv">Infrastructure</div>
+        <h2 class="h2 rv">Constituent Components</h2>
+        <p class="sub rv">Modular building blocks that ship, stack, and scale. Each component is independently deployable and field-replaceable. Standardized interfaces mean you can mix and match based on workload requirements.</p>
+      </div>
+      <div class="comp-grid rv">
+        <div class="cc" data-card="0">
+          <div class="cc-bg"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&q=80&auto=format" alt="" loading="lazy" width="800" height="560"></div>
+          <div class="cc-ov"></div>
+          <div class="cc-in"><div class="cc-col-ct">
+            <span class="cc-num">01</span>
+            <div class="cc-ico"><svg viewBox="0 0 40 40"><rect x="4" y="8" width="32" height="24" rx="3"/><line x1="4" y1="20" x2="36" y2="20"/><circle cx="12" cy="14" r="2"/><circle cx="20" cy="14" r="2"/><line x1="10" y1="26" x2="16" y2="26"/><line x1="22" y1="26" x2="30" y2="26"/></svg></div>
+            <h3 class="cc-ti">Compute Containers</h3>
+            <span class="cc-vt">Compute</span>
+          </div>
+          <div class="cc-exp">
+            <p class="cc-desc">GPU-dense, liquid-cooled compute in a standard shipping container. Deploys on any flat surface with power. No construction, no cooling towers, no raised floors. Each container is a self-contained data center capable of running the most demanding AI workloads in complete isolation from external infrastructure.</p>
+            <div class="cc-specs">
+              <div class="cc-spec"><div class="cc-sd"></div>8x NVIDIA H100 GPUs per container</div>
+              <div class="cc-spec"><div class="cc-sd"></div>120kW peak draw, -40&deg;C to 55&deg;C operating range</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Operational in under 4 hours from arrival</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Stack up to 12 containers per site (96 GPUs)</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Direct liquid cooling, no external HVAC required</div>
+            </div>
+            <a href="#" class="btn-t">Explore <span>&rarr;</span></a>
+          </div>
+          <div class="cc-plus">+</div></div>
+        </div>
+        <div class="cc" data-card="1">
+          <div class="cc-bg"><img src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=800&q=80&auto=format" alt="" loading="lazy" width="800" height="560"></div>
+          <div class="cc-ov"></div>
+          <div class="cc-in"><div class="cc-col-ct">
+            <span class="cc-num">02</span>
+            <div class="cc-ico"><svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="22" rx="3"/><rect x="14" y="6" width="12" height="4" rx="1"/><line x1="20" y1="16" x2="20" y2="26"/><line x1="15" y1="21" x2="25" y2="21"/></svg></div>
+            <h3 class="cc-ti">Battery Arrays</h3>
+            <span class="cc-vt">Battery</span>
+          </div>
+          <div class="cc-exp">
+            <p class="cc-desc">Grid-independent power autonomy. LFP battery containers buffer intermittent supply and let you run through outages, curtailment events, and peak pricing. The integrated battery management system monitors cell-level health, temperature, and charge state to maximize cycle life and prevent thermal events.</p>
+            <div class="cc-specs">
+              <div class="cc-spec"><div class="cc-sd"></div>500kWh per module, stack to multi-MWh</div>
+              <div class="cc-spec"><div class="cc-sd"></div>72-hour autonomy at full compute load</div>
+              <div class="cc-spec"><div class="cc-sd"></div>6,000+ cycle LFP chemistry</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Integrated BMS with thermal runaway protection</div>
+              <div class="cc-spec"><div class="cc-sd"></div>UL 9540A certified, NFPA 855 compliant</div>
+            </div>
+            <a href="#" class="btn-t">Explore <span>&rarr;</span></a>
+          </div>
+          <div class="cc-plus">+</div></div>
+        </div>
+        <div class="cc" data-card="2">
+          <div class="cc-bg"><img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&q=80&auto=format" alt="" loading="lazy" width="800" height="560"></div>
+          <div class="cc-ov"></div>
+          <div class="cc-in"><div class="cc-col-ct">
+            <span class="cc-num">03</span>
+            <div class="cc-ico"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="4"/><circle cx="8" cy="8" r="3"/><circle cx="32" cy="8" r="3"/><circle cx="8" cy="32" r="3"/><circle cx="32" cy="32" r="3"/><line x1="16.5" y1="17" x2="10.5" y2="10.5"/><line x1="23.5" y1="17" x2="29.5" y2="10.5"/><line x1="16.5" y1="23" x2="10.5" y2="29.5"/><line x1="23.5" y1="23" x2="29.5" y2="29.5"/></svg></div>
+            <h3 class="cc-ti">Network Fabric</h3>
+            <span class="cc-vt">Network</span>
+          </div>
+          <div class="cc-exp">
+            <p class="cc-desc">High-bandwidth mesh networking with satellite failover. Every site stays connected regardless of terrestrial infrastructure. Encrypted by default with zero-trust mesh topology. SD-WAN overlay connects sites across geographies with intelligent traffic routing and automatic path selection.</p>
+            <div class="cc-specs">
+              <div class="cc-spec"><div class="cc-sd"></div>100Gbps inter-container backbone</div>
+              <div class="cc-spec"><div class="cc-sd"></div>LEO satellite failover (Starlink/OneWeb)</div>
+              <div class="cc-spec"><div class="cc-sd"></div>SD-WAN with zero-trust mesh topology</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Sub-5ms latency to nearest PoP</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Multi-path routing with automatic failover</div>
+            </div>
+            <a href="#" class="btn-t">Explore <span>&rarr;</span></a>
+          </div>
+          <div class="cc-plus">+</div></div>
+        </div>
+        <div class="cc" data-card="3">
+          <div class="cc-bg"><img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&q=80&auto=format" alt="" loading="lazy" width="800" height="560"></div>
+          <div class="cc-ov"></div>
+          <div class="cc-in"><div class="cc-col-ct">
+            <span class="cc-num">04</span>
+            <div class="cc-ico"><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="4"/><line x1="4" y1="14" x2="36" y2="14"/><line x1="14" y1="4" x2="14" y2="36"/><circle cx="9" cy="9" r="2"/><circle cx="25" cy="25" r="3"/><line x1="22" y1="22" x2="28" y2="28"/></svg></div>
+            <h3 class="cc-ti">Control Plane</h3>
+            <span class="cc-vt">Control</span>
+          </div>
+          <div class="cc-exp">
+            <p class="cc-desc">Centralized management for distributed infrastructure. Provision, monitor, and orchestrate your entire fleet from a single interface. Works even when sites go offline -- commands queue locally and execute when connectivity returns. Role-based access with full audit logging for compliance-sensitive environments.</p>
+            <div class="cc-specs">
+              <div class="cc-spec"><div class="cc-sd"></div>Fleet-wide lifecycle management</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Automated remediation workflows</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Role-based access with audit logging</div>
+              <div class="cc-spec"><div class="cc-sd"></div>Multi-tenant with per-customer isolation</div>
+              <div class="cc-spec"><div class="cc-sd"></div>API-first design with Terraform provider</div>
+            </div>
+            <a href="#" class="btn-t">Explore <span>&rarr;</span></a>
+          </div>
+          <div class="cc-plus">+</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats grain">
+    <div class="stats-bg"></div>
+    <div class="c"><div class="stats-g">
+      <div class="stat rv">
+        <div class="stat-n" data-target="50" data-suffix="+">0</div>
+        <div class="stat-l">Edge sites deployed</div>
+        <div class="stat-desc">Across 12 countries on 4 continents</div>
+      </div>
+      <div class="stat rv">
+        <div class="stat-n" data-target="99.97" data-suffix="%" data-decimal="true">0</div>
+        <div class="stat-l">Uptime SLA</div>
+        <div class="stat-desc">Battery-buffered, satellite-connected resilience</div>
+      </div>
+      <div class="stat rv">
+        <div class="stat-n" data-target="5" data-prefix="<" data-suffix="ms">0</div>
+        <div class="stat-l">Inference latency</div>
+        <div class="stat-desc">Edge-local compute eliminates round-trip delays</div>
+      </div>
+      <div class="stat rv">
+        <div class="stat-n" data-target="40" data-suffix="%">0</div>
+        <div class="stat-l">Lower cost vs cloud</div>
+        <div class="stat-desc">No real estate, no cooling infra, no grid fees</div>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- Visual Showcase -->
+  <section class="showcase">
+    <div class="c">
+      <div class="showcase-head">
+        <div class="label rv">Deployments</div>
+        <h2 class="h2 rv">Infrastructure That Goes Anywhere</h2>
+        <p class="sub rv">From decommissioned power plants to remote industrial sites. GAIA containers deploy where traditional data centers can't -- and operate autonomously once they arrive. Here's what that looks like in practice.</p>
+      </div>
+      <div class="show-grid rv">
+        <div class="show-card sc-a">
+          <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1400&q=80&auto=format" alt="" loading="lazy" width="1400" height="600">
+          <div class="show-card-ov"></div>
+          <div class="show-card-t">
+            <h4 class="h4">GPU-Dense Container Interior</h4>
+            <p class="ts">Liquid-cooled NVIDIA H100 clusters delivering 96 GPUs per site. Direct-to-chip cooling eliminates the need for air conditioning, enabling operation in ambient temperatures from -40 to 55 degrees Celsius.</p>
+            <p class="mono">West Virginia, USA</p>
+          </div>
+        </div>
+        <div class="show-card sc-b">
+          <img src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=700&q=80&auto=format" alt="" loading="lazy" width="700" height="875">
+          <div class="show-card-ov"></div>
+          <div class="show-card-t">
+            <h4 class="h4">Battery Storage Array</h4>
+            <p class="ts">LFP battery modules providing 72 hours of full-load autonomy. 500kWh per container, stacking to multi-MWh for grid-independent operation.</p>
+            <p class="mono">Scotland, UK</p>
+          </div>
+        </div>
+        <div class="show-card sc-c">
+          <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=700&q=80&auto=format" alt="" loading="lazy" width="700" height="875">
+          <div class="show-card-ov"></div>
+          <div class="show-card-t">
+            <h4 class="h4">Mesh Network Hub</h4>
+            <p class="ts">100Gbps backbone with multi-path routing and LEO satellite failover. Encrypted at every layer with zero-trust mesh topology.</p>
+            <p class="mono">Northern Norway</p>
+          </div>
+        </div>
+        <div class="show-card sc-d">
+          <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=1400&q=80&auto=format" alt="" loading="lazy" width="1400" height="600">
+          <div class="show-card-ov"></div>
+          <div class="show-card-t">
+            <h4 class="h4">Modular Edge Deployment</h4>
+            <p class="ts">Standard ISO shipping containers arrive by flatbed and go live in under 4 hours. No construction, no planning permission, no grid upgrades. This 8-container deployment powers inference for a major telecom operator.</p>
+            <p class="mono">Queensland, Australia</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solutions -->
+  <section class="sol" id="solutions">
+    <div class="c">
+      <div class="sol-head">
+        <div class="label rv">Solutions</div>
+        <h2 class="h2 rv">Built for Industries That<br>Can't Wait for the Cloud</h2>
+        <p class="sub rv">When milliseconds matter, data can't leave the premises, and connectivity isn't guaranteed, GAIA puts compute where it needs to be. Purpose-built edge solutions for the industries that need them most.</p>
+      </div>
+      <div class="tabs rv" role="tablist" data-tabgroup="solutions">
+        <button class="tab-b active" role="tab" data-tab="telecom">Telecommunications</button>
+        <button class="tab-b" role="tab" data-tab="energy-sol">Energy &amp; Utilities</button>
+        <button class="tab-b" role="tab" data-tab="defense">Defense &amp; Sovereign</button>
+        <button class="tab-b" role="tab" data-tab="cities">Industrial &amp; Mining</button>
+      </div>
+      <div class="sp active" id="panel-telecom">
+        <div class="sp-bg"><img src="https://images.unsplash.com/photo-1562408590-e32931084e23?w=1200&q=80&auto=format" alt="" loading="lazy" width="1200" height="500"></div>
+        <div class="sp-ov"></div>
+        <div class="sp-ct">
+          <h3 class="h3">5G Edge Compute</h3>
+          <p class="tb">Deploy compute containers at cell sites for ultra-low-latency network functions. vRAN, MEC, and real-time subscriber analytics -- all running at the edge. GAIA containers co-locate with cell towers to deliver sub-millisecond network function processing, enabling network slicing, real-time QoS management, and AI-driven traffic optimization.</p>
+          <div class="sp-bullets">
+            <div class="sp-bullet"><div class="tp-dot"></div><span>vRAN and Open RAN workload support with GPU acceleration</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>MEC-compliant, co-located with cell towers for minimal latency</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Network slicing with per-tenant GPU and network isolation</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Real-time subscriber analytics and traffic optimization</span></div>
+          </div>
+          <a href="#" class="btn btn-s">Learn more</a>
+        </div>
+      </div>
+      <div class="sp" id="panel-energy-sol">
+        <div class="sp-bg"><img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1200&q=80&auto=format" alt="" loading="lazy" width="1200" height="500"></div>
+        <div class="sp-ov"></div>
+        <div class="sp-ct">
+          <h3 class="h3">Predictive Grid Intelligence</h3>
+          <p class="tb">Run predictive maintenance and grid optimization models directly at generation sites. Process sensor data locally, send only insights upstream. GAIA containers integrate with SCADA systems and industrial IoT sensors to deliver real-time anomaly detection, predictive failure analysis, and autonomous grid balancing at the source.</p>
+          <div class="sp-bullets">
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Turbine and generator anomaly detection at the source</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Real-time grid balancing with sub-second response times</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>SCADA integration with air-gapped security options</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Digital twin simulation for capacity planning</span></div>
+          </div>
+          <a href="#" class="btn btn-s">Learn more</a>
+        </div>
+      </div>
+      <div class="sp" id="panel-defense">
+        <div class="sp-bg"><img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=1200&q=80&auto=format" alt="" loading="lazy" width="1200" height="500"></div>
+        <div class="sp-ov"></div>
+        <div class="sp-ct">
+          <h3 class="h3">Sovereign Edge Compute</h3>
+          <p class="tb">Air-gapped compute containers for classified workloads. Data never leaves the physical perimeter. Full chain-of-custody from silicon to software. GAIA sovereign containers meet IL5/IL6 requirements out of the box with hardware-rooted attestation, secure boot, and physical tamper detection. Designed for field deployment in austere environments.</p>
+          <div class="sp-bullets">
+            <div class="sp-bullet"><div class="tp-dot"></div><span>IL5/IL6 workload-ready with STIG-hardened OS</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Hardware-rooted attestation and TPM-backed secure boot</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Ruggedized for field deployment in austere environments</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Physical tamper detection with automatic data destruction</span></div>
+          </div>
+          <a href="#" class="btn btn-s">Learn more</a>
+        </div>
+      </div>
+      <div class="sp" id="panel-cities">
+        <div class="sp-bg"><img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200&q=80&auto=format" alt="" loading="lazy" width="1200" height="500"></div>
+        <div class="sp-ov"></div>
+        <div class="sp-ct">
+          <h3 class="h3">Remote Industrial Compute</h3>
+          <p class="tb">Bring AI to mining operations, offshore platforms, and remote industrial sites where cloud connectivity is unreliable or nonexistent. GAIA containers operate autonomously with battery backup, satellite connectivity, and self-healing software. Real-time computer vision for safety monitoring, predictive maintenance for heavy equipment, and autonomous vehicle coordination.</p>
+          <div class="sp-bullets">
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Autonomous operation in connectivity-denied environments</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Real-time computer vision for safety and operational monitoring</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Powered by on-site generators, renewables, or grid</span></div>
+            <div class="sp-bullet"><div class="tp-dot"></div><span>Predictive maintenance for heavy equipment and vehicles</span></div>
+          </div>
+          <a href="#" class="btn btn-s">Learn more</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="news" id="news">
+    <div class="c">
+      <div class="news-head">
+        <div><div class="label rv">Latest</div><h2 class="h2 rv">From the Edge</h2></div>
+        <div class="news-nav rv"><button class="nn-btn" id="newsPrev" aria-label="Previous"><svg viewBox="0 0 16 16"><polyline points="10 2 4 8 10 14"/></svg></button><button class="nn-btn" id="newsNext" aria-label="Next"><svg viewBox="0 0 16 16"><polyline points="6 2 12 8 6 14"/></svg></button></div>
+      </div>
+      <div class="swiper news-swiper rv">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><a href="#" class="nc"><div class="nc-img"><img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&q=80&auto=format" alt="" loading="lazy" width="600" height="338"></div><div class="nc-body"><div class="nc-date">Mar 2026</div><h4 class="nc-title">First GAIA cluster deployed at decommissioned coal plant in West Virginia</h4><p class="nc-excerpt">A former 500MW coal-fired power station in West Virginia has been converted to host 12 GAIA compute containers, bringing 96 H100 GPUs online in just six weeks.</p><span class="btn-t" style="font-size:12px">Read more <span>&rarr;</span></span></div></a></div>
+          <div class="swiper-slide"><a href="#" class="nc"><div class="nc-img"><img src="https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=600&q=80&auto=format" alt="" loading="lazy" width="600" height="338"></div><div class="nc-body"><div class="nc-date">Feb 2026</div><h4 class="nc-title">How battery-buffered compute is solving the grid capacity bottleneck</h4><p class="nc-excerpt">With grid connection timelines stretching to 5+ years in many markets, battery-buffered edge compute offers a new path to bringing AI infrastructure online.</p><span class="btn-t" style="font-size:12px">Read more <span>&rarr;</span></span></div></a></div>
+          <div class="swiper-slide"><a href="#" class="nc"><div class="nc-img"><img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600&q=80&auto=format" alt="" loading="lazy" width="600" height="338"></div><div class="nc-body"><div class="nc-date">Jan 2026</div><h4 class="nc-title">Why stranded power is the biggest opportunity in AI infrastructure</h4><p class="nc-excerpt">An estimated 200GW of power generation capacity sits underutilized globally. Converting just 1% to edge compute would add more capacity than the top 10 cloud providers combined.</p><span class="btn-t" style="font-size:12px">Read more <span>&rarr;</span></span></div></a></div>
+          <div class="swiper-slide"><a href="#" class="nc"><div class="nc-img"><img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=600&q=80&auto=format" alt="" loading="lazy" width="600" height="338"></div><div class="nc-body"><div class="nc-date">Dec 2025</div><h4 class="nc-title">Modular data centers: the case for shipping container compute</h4><p class="nc-excerpt">The shipping container form factor isn't just convenient -- it's the optimal unit of compute deployment for a world where power is distributed and demand is everywhere.</p><span class="btn-t" style="font-size:12px">Read more <span>&rarr;</span></span></div></a></div>
+          <div class="swiper-slide"><a href="#" class="nc"><div class="nc-img"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=600&q=80&auto=format" alt="" loading="lazy" width="600" height="338"></div><div class="nc-body"><div class="nc-date">Nov 2025</div><h4 class="nc-title">GAIA partners with Nordic Wind Partners for sovereign edge compute at wind farms</h4><p class="nc-excerpt">A landmark partnership brings air-gapped GPU compute to offshore wind installations across the North Sea, enabling on-site AI without data leaving sovereign territory.</p><span class="btn-t" style="font-size:12px">Read more <span>&rarr;</span></span></div></a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="test">
+    <div class="c">
+      <div class="label rv" style="text-align:center;display:flex;justify-content:center">What People Are Saying</div>
+      <h2 class="h2 rv" style="text-align:center;margin-bottom:48px">From Early Partners</h2>
+      <div class="swiper test-swiper rv">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="test-card"><div class="tq">&ldquo;</div><p class="tt">GAIA turned a stranded power asset into our most productive compute site. We went from 200MW of unused capacity to running inference for three major AI labs -- in six weeks. The ROI on the power asset alone paid back our infrastructure investment in four months.</p><div class="td"></div><div class="ta">Marcus Webb</div><div class="tr">CEO, Meridian Power Partners</div></div></div>
+          <div class="swiper-slide"><div class="test-card"><div class="tq">&ldquo;</div><p class="tt">The modular approach is what sold us. We started with two containers at one site, proved the economics, and scaled to twelve sites in four months. No planning permission, no grid upgrades, no capital expenditure on buildings. We went from concept to production faster than our legal team could review the contracts.</p><div class="td"></div><div class="ta">Dr. Amara Osei</div><div class="tr">VP Infrastructure, Nexus AI</div></div></div>
+          <div class="swiper-slide"><div class="test-card"><div class="tq">&ldquo;</div><p class="tt">We needed sovereign compute at our wind farms -- data that never touches the public internet, with air-gapped containers that meet our government's security requirements. GAIA's solution gave us that without building a data center, and the battery storage means we keep computing even when the wind drops.</p><div class="td"></div><div class="ta">Erik Lindqvist</div><div class="tr">CTO, Nordic Wind Partners</div></div></div>
+          <div class="swiper-slide"><div class="test-card"><div class="tq">&ldquo;</div><p class="tt">Our mining operations are in locations where reliable internet doesn't exist. GAIA containers with satellite failover gave us real-time computer vision for safety monitoring and predictive maintenance for our fleet -- all running locally with zero cloud dependency. It's genuinely transformative for remote operations.</p><div class="td"></div><div class="ta">Sarah Chen</div><div class="tr">Head of Digital, Apex Mining Group</div></div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta grain">
+    <div class="cta-bg"><img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80&auto=format" alt="" loading="lazy" width="1920" height="1080"><div class="cta-grad"></div></div>
+    <div class="c"><div class="cta-ct">
+      <div class="label rv" style="justify-content:center">Get Started</div>
+      <h2 class="h2 rv">The Grid Is the Bottleneck.<br>We're the Bypass.</h2>
+      <p class="tb rv">Deploy your first edge cluster in days, not years. No grid upgrades. No planning delays. No construction. Just ship, plug in, and compute. Talk to our team about site selection, capacity planning, and deployment timelines.</p>
+      <div class="cta-acts rv"><a href="#" class="btn btn-p">Start building</a><a href="#" class="btn btn-s">Talk to us</a></div>
+    </div></div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="foot">
+    <div class="c">
+      <div class="foot-grid">
+        <div class="foot-brand"><a href="#" class="nav-logo">GAIA</a><p class="ts">Modular edge compute deployed where the power is. Bypass the grid. Run anywhere. GPU-dense containers with integrated battery storage, satellite connectivity, and autonomous operation.</p></div>
+        <div><div class="foot-col-t">Platform</div><div class="foot-links"><a href="#" class="foot-link">Compute Containers</a><a href="#" class="foot-link">Battery Arrays</a><a href="#" class="foot-link">Network Fabric</a><a href="#" class="foot-link">Control Plane</a><a href="#" class="foot-link">Observability</a><a href="#" class="foot-link">Inference API</a><a href="#" class="foot-link">Training Clusters</a></div></div>
+        <div><div class="foot-col-t">Solutions</div><div class="foot-links"><a href="#" class="foot-link">Telecommunications</a><a href="#" class="foot-link">Energy & Utilities</a><a href="#" class="foot-link">Defense & Sovereign</a><a href="#" class="foot-link">Industrial & Mining</a><a href="#" class="foot-link">Healthcare</a><a href="#" class="foot-link">Financial Services</a></div></div>
+        <div><div class="foot-col-t">Company</div><div class="foot-links"><a href="#" class="foot-link">About</a><a href="#" class="foot-link">Blog</a><a href="#" class="foot-link">Careers</a><a href="#" class="foot-link">Press</a><a href="#" class="foot-link">Contact</a><a href="#" class="foot-link">Security</a><a href="#" class="foot-link">Documentation</a></div></div>
+      </div>
+      <div class="foot-bot"><span class="foot-copy">&copy; 2026 GAIA Technologies. All rights reserved.</span><div class="foot-legal"><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a><a href="#">Security</a></div></div>
+    </div>
+    <div class="foot-wm" aria-hidden="true">GAIA</div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+  <script>
+  window.addEventListener('DOMContentLoaded',()=>{
+    const nav=document.getElementById('nav');let tk=false;
+    window.addEventListener('scroll',()=>{if(!tk){requestAnimationFrame(()=>{nav.classList.toggle('scrolled',scrollY>60);tk=false});tk=true}},{passive:true});
+    const nt=document.getElementById('navTog'),mn=document.getElementById('mobNav');
+    nt.addEventListener('click',()=>{mn.classList.toggle('open');document.body.style.overflow=mn.classList.contains('open')?'hidden':''});
+    mn.querySelectorAll('a').forEach(l=>l.addEventListener('click',()=>{mn.classList.remove('open');document.body.style.overflow=''}));
+    document.querySelectorAll('.tabs').forEach(tg=>{
+      const btns=tg.querySelectorAll('.tab-b'),isSol=tg.hasAttribute('data-tabgroup'),ps=isSol?'.sp':'.tp';
+      btns.forEach(b=>b.addEventListener('click',()=>{
+        btns.forEach(x=>x.classList.remove('active'));b.classList.add('active');
+        tg.parentElement.querySelectorAll(ps).forEach(p=>{
+          if(p.id==='panel-'+b.dataset.tab){p.classList.add('active');p.style.opacity='0';if(typeof gsap!=='undefined')gsap.to(p,{opacity:1,duration:0.35,ease:'power2.out'});else p.style.opacity='1'}
+          else p.classList.remove('active')
+        })
+      }))
+    });
+    const cg=document.querySelector('.comp-grid'),cards=document.querySelectorAll('.cc'),isM=()=>innerWidth<=1024;
+    cards.forEach(c=>c.addEventListener('mouseenter',e=>{if(isM())return;cards.forEach(x=>{x.classList.toggle('exp',x===e.currentTarget);x.classList.toggle('col',x!==e.currentTarget)})}));
+    cg.addEventListener('mouseleave',()=>{if(isM())return;cards.forEach(c=>c.classList.remove('exp','col'))});
+    cards.forEach(c=>c.addEventListener('click',()=>{if(!isM())return;const w=c.classList.contains('exp');cards.forEach(x=>x.classList.remove('exp'));if(!w)c.classList.add('exp')}));
+
+    // Feature stack accordion
+    const layers = document.querySelectorAll('.fstack-layer');
+    const items = document.querySelectorAll('.fstack-item');
+    const fstackImg = document.querySelector('.fstack-visual img');
+    const layerImages = {
+      'compute': 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=800&q=80&auto=format',
+      'power': 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?w=800&q=80&auto=format',
+      'network': 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=800&q=80&auto=format',
+      'fleet': 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80&auto=format',
+      'sites': 'https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=800&q=80&auto=format'
+    };
+
+    layers.forEach(layer => {
+      layer.addEventListener('click', () => {
+        const wasActive = layer.classList.contains('active');
+        layers.forEach(l => { l.classList.remove('active'); l.classList.add('inactive'); });
+        if (!wasActive) {
+          layer.classList.add('active');
+          layer.classList.remove('inactive');
+          if (fstackImg) {
+            const key = layer.dataset.layer;
+            if (layerImages[key]) fstackImg.src = layerImages[key];
+          }
+        } else {
+          layers.forEach(l => l.classList.remove('inactive'));
+        }
+        items.forEach(i => i.classList.remove('active'));
+      });
+    });
+
+    items.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasActive = item.classList.contains('active');
+        item.parentElement.querySelectorAll('.fstack-item').forEach(i => i.classList.remove('active'));
+        if (!wasActive) item.classList.add('active');
+      });
+    });
+
+    // Auto-open first layer
+    if (layers[0]) { layers[0].classList.add('active'); layers.forEach((l,i) => { if(i>0) l.classList.add('inactive'); }); }
+  });
+  window.addEventListener('load',()=>{
+    if(typeof Swiper!=='undefined'){
+      new Swiper('.news-swiper',{slidesPerView:1,spaceBetween:16,navigation:{prevEl:'#newsPrev',nextEl:'#newsNext'},breakpoints:{640:{slidesPerView:2},1024:{slidesPerView:3}}});
+      new Swiper('.test-swiper',{slidesPerView:1,spaceBetween:40,effect:'fade',fadeEffect:{crossFade:true},pagination:{el:'.swiper-pagination',clickable:true},autoplay:{delay:6000,disableOnInteraction:false}});
+    }
+    if(typeof gsap!=='undefined'&&typeof ScrollTrigger!=='undefined'){
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.utils.toArray('.rv').forEach(el=>{gsap.from(el,{y:40,autoAlpha:0,duration:0.8,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}})});
+      gsap.timeline({delay:0.2}).from('.hero .label',{y:25,autoAlpha:0,duration:0.6}).from('.hero .h1',{y:35,autoAlpha:0,duration:0.7},'-=0.3').from('.hero .tb',{y:25,autoAlpha:0,duration:0.6},'-=0.3').from('.hero-acts',{y:25,autoAlpha:0,duration:0.6},'-=0.3').from('.hero-stats',{y:25,autoAlpha:0,duration:0.6},'-=0.3');
+      document.querySelectorAll('.stat-n').forEach(el=>{
+        const t=parseFloat(el.dataset.target),s=el.dataset.suffix||'',p=el.dataset.prefix||'',d=el.dataset.decimal==='true';
+        ScrollTrigger.create({trigger:el,start:'top 85%',once:true,onEnter:()=>{gsap.to({v:0},{v:t,duration:1.8,ease:'power2.out',onUpdate(){el.textContent=p+(d?this.targets()[0].v.toFixed(2):Math.round(this.targets()[0].v))+s}})}});
+      });
+    }
+  });
+  </script>
+</body>
+</html>
